@@ -3,7 +3,7 @@ const feedbackFragments = {
   overall_intro: {
     high: [
       "It's truly inspiring to reflect on [Name]'s exceptional journey in [Subject] this period. ",
-      "As we look back at [Name]'s engagement with [Subject], [pronoun]'s outstanding progress is clear. ",
+      "As we look back at [Name]'s engagement with [Subject], [possessivePronoun] outstanding progress is clear. ",
       "[Name] has truly excelled in [Subject] this term, demonstrating remarkable dedication. ",
       "This term, [Name]'s performance in [Subject] has been nothing short of exemplary. ",
       "Observing [Name]'s command of [Subject] has been a highlight this period. "
@@ -16,10 +16,10 @@ const feedbackFragments = {
       "It's clear [Name] is developing a strong understanding of [Subject] concepts. "
     ],
     low: [
-      "Considering [Name]'s work in [Subject] this period, there are clear opportunities to enhance [pronoun]'s learning journey. ",
-      "As [Name] continues to develop in [Subject], focusing on specific areas will greatly support [pronoun]'s growth. ",
+      "Considering [Name]'s work in [Subject] this period, there are clear opportunities to enhance [possessivePronoun] learning journey. ",
+      "As [Name] continues to develop in [Subject], focusing on specific areas will greatly support [possessivePronoun] growth. ",
       "This term in [Subject] presents a chance for [Name] to build foundational skills and cultivate new habits. ",
-      "[Name] is encouraged to embrace strategies to strengthen [pronoun]'s engagement with [Subject] material. ",
+      "[Name] is encouraged to embrace strategies to strengthen [possessivePronoun] engagement with [Subject] material. ",
       "For [Name] to thrive further in [Subject], a renewed focus on core areas will be beneficial. "
     ]
   },
@@ -28,30 +28,30 @@ const feedbackFragments = {
   observations: {
     Reasoning: {
       excellent: [
-        "[Pronoun]'s **analytical depth** in [Subject] is exceptional, often leading to innovative solutions.",
+        "[PossessivePronoun] **analytical depth** in [Subject] is exceptional, often leading to innovative solutions.",
         "[Name] consistently demonstrates **profound understanding** of complex [Subject] concepts, applying them creatively.",
-        "The **clarity of [pronoun's] logical thought** in [Subject] problem-solving is truly outstanding.",
-        "[Pronoun]'s ability to dissect and interpret information in [Subject] is highly advanced.",
+        "The **clarity of [possessivePronoun] logical thought** in [Subject] problem-solving is truly outstanding.",
+        "[PossessivePronoun] ability to dissect and interpret information in [Subject] is highly advanced.",
         "[Name] effortlessly makes insightful connections within the challenging scope of [Subject]."
       ],
       strong: [
-        "[Pronoun] shows a **solid grasp of core [Subject] concepts**, applying them effectively.",
-        "[Name]'s **analytical skills** in [Subject] are well-developed, allowing [pronoun] to make strong connections.",
-        "In [Subject], [pronoun] is **quick to comprehend new ideas** and reason through challenges.",
-        "[Pronoun] consistently demonstrates strong critical thinking when engaging with [Subject] topics.",
+        "[SubjectPronoun] [v:shows] a **solid grasp of core [Subject] concepts**, applying them effectively.",
+        "[Name]'s **analytical skills** in [Subject] are well-developed, allowing [objectPronoun] to make strong connections.",
+        "In [Subject], [subjectPronoun] [v:is] **quick to comprehend new ideas** and reason through challenges.",
+        "[SubjectPronoun] consistently [v:demonstrates] strong critical thinking when engaging with [Subject] topics.",
         "[Name] can reliably interpret and apply [Subject] principles."
       ],
       developing: [
-        "[Name] is actively **developing [pronoun]'s reasoning** in [Subject], becoming more comfortable with complex ideas.",
-        "To strengthen [pronoun]'s **conceptual understanding** in [Subject], [Name] could benefit from deeper exploration.",
-        "[Pronoun] shows **potential in analytical tasks** within [Subject], but sometimes seeks more guidance.",
+        "[Name] is actively **developing [possessivePronoun] reasoning** in [Subject], becoming more comfortable with complex ideas.",
+        "To strengthen [possessivePronoun] **conceptual understanding** in [Subject], [Name] could benefit from deeper exploration.",
+        "[SubjectPronoun] [v:shows] **potential in analytical tasks** within [Subject], but sometimes [v:seeks] more guidance.",
         "Consolidating foundational reasoning in [Subject] is an area [Name] is working on.",
         "[Name]'s understanding of [Subject] concepts is progressing, though deeper analysis is an ongoing goal."
       ],
       needs_support: [
         "Building a **stronger foundation in [Subject] concepts** is a key area for [Name] to focus on.",
-        "Encouraging [Name] to **ask clarifying questions** in [Subject] will enhance [pronoun]'s comprehension.",
-        "[Pronoun] would benefit from dedicated practice to **solidify [pronoun]'s reasoning** skills in [Subject] areas.",
+        "Encouraging [Name] to **ask clarifying questions** in [Subject] will enhance [possessivePronoun] comprehension.",
+        "[SubjectPronoun] would benefit from dedicated practice to **solidify [possessivePronoun] reasoning** skills in [Subject] areas.",
         "[Name] needs to prioritize developing basic analytical approaches to [Subject] material.",
         "Further effort in understanding the 'why' behind [Subject] solutions will support [Name]'s growth."
       ]
@@ -59,22 +59,22 @@ const feedbackFragments = {
     Respect: {
       excellent: [
         "[Name]'s **empathy and respect** create an incredibly welcoming environment in [Subject] class.",
-        "[Pronoun] is an **exemplary collaborator**, consistently elevating group dynamics in [Subject] with [pronoun]'s inclusivity.",
+        "[SubjectPronoun] [v:is] an **exemplary collaborator**, consistently elevating group dynamics in [Subject] with [possessivePronoun] inclusivity.",
         "The **thoughtfulness [Name] brings to interactions** in [Subject] is truly remarkable.",
-        "[Pronoun]'s positive influence enhances every collaborative task in [Subject].",
+        "[PossessivePronoun] positive influence enhances every collaborative task in [Subject].",
         "[Name] consistently models outstanding interpersonal skills within the [Subject] learning space."
       ],
       strong: [
         "[Name] consistently shows **respect for peers and instructors**, contributing positively to [Subject] activities.",
-        "[Pronoun] **collaborates effectively**, listening and sharing ideas courteously in [Subject].",
-        "In [Subject], [pronoun]'s **considerate demeanor** fosters positive group interactions.",
-        "[Pronoun] demonstrates good teamwork and a respectful attitude in all [Subject] settings.",
+        "[SubjectPronoun] **[v:collaborates] effectively**, listening and sharing ideas courteously in [Subject].",
+        "In [Subject], [possessivePronoun] **considerate demeanor** fosters positive group interactions.",
+        "[SubjectPronoun] [v:demonstrates] good teamwork and a respectful attitude in all [Subject] settings.",
         "[Name] contributes positively to a harmonious classroom atmosphere in [Subject]."
       ],
       developing: [
         "[Name] is working on consistently demonstrating **inclusive respect** in all [Subject] interactions, especially during disagreements.",
-        "To enhance [pronoun]'s **collaborative impact** in [Subject], [Name] could practice active listening more.",
-        "[Pronoun] sometimes needs a reminder to **acknowledge diverse perspectives** in [Subject] group work.",
+        "To enhance [possessivePronoun] **collaborative impact** in [Subject], [Name] could practice active listening more.",
+        "[SubjectPronoun] sometimes [v:needs] a reminder to **acknowledge diverse perspectives** in [Subject] group work.",
         "Cultivating more consistent patience in [Subject] group discussions is an area for [Name]'s development.",
         "[Name] is learning to navigate differing opinions more constructively in [Subject] activities."
       ],
@@ -82,98 +82,98 @@ const feedbackFragments = {
         "Focusing on **active listening and demonstrating empathy** in [Subject] discussions is vital for [Name].",
         "Developing a **consistently respectful approach**, particularly when opinions differ in [Subject], is an important goal for [Name].",
         "[Name] is encouraged to engage in [Subject] group tasks with a **more open and accepting attitude**.",
-        "Improving [pronoun]'s responsiveness to peers' ideas in [Subject] will enhance collaboration.",
+        "Improving [possessivePronoun] responsiveness to peers' ideas in [Subject] will enhance collaboration.",
         "Working on a more patient and understanding approach during [Subject] group work will be beneficial for [Name]."
       ]
     },
     Responsibility: {
       excellent: [
-        "[Name]'s **proactive ownership** of [Subject] tasks is outstanding; [pronoun] consistently exceeds expectations.",
-        "[Pronoun] demonstrates **exceptional initiative** in [Subject], often seeking additional learning opportunities independently.",
+        "[Name]'s **proactive ownership** of [Subject] tasks is outstanding; [subjectPronoun] consistently [v:exceeds] expectations.",
+        "[SubjectPronoun] [v:demonstrates] **exceptional initiative** in [Subject], often seeking additional learning opportunities independently.",
         "The **reliability and meticulousness** [Name] shows in [Subject] assignments are truly commendable.",
         "[Name] consistently demonstrates remarkable self-direction and accountability in [Subject].",
-        "[Pronoun] manages [pronoun]'s [Subject] workload with exemplary organization and foresight."
+        "[SubjectPronoun] [v:manages] [possessivePronoun] [Subject] workload with exemplary organization and foresight."
       ],
       strong: [
         "[Name] consistently **takes ownership of [Subject] tasks**, completing them diligently and on time.",
-        "[Pronoun] shows **good initiative** in [Subject] class, managing [pronoun]'s responsibilities effectively.",
-        "In [Subject], [pronoun] is a **reliable student**, consistently meeting assignment expectations.",
-        "[Pronoun] handles [Subject] assignments with a strong sense of duty and follow-through.",
-        "[Name] generally demonstrates a proactive approach to [pronoun]'s [Subject] learning."
+        "[SubjectPronoun] [v:shows] **good initiative** in [Subject] class, managing [possessivePronoun] responsibilities effectively.",
+        "In [Subject], [subjectPronoun] [v:is] a **reliable student**, consistently meeting assignment expectations.",
+        "[SubjectPronoun] [v:handles] [Subject] assignments with a strong sense of duty and follow-through.",
+        "[Name] generally demonstrates a proactive approach to [possessivePronoun] [Subject] learning."
       ],
       developing: [
-        "[Name] is **developing [pronoun]'s initiative** in [Subject] and would benefit from starting tasks earlier.",
-        "To strengthen [pronoun]'s **sense of ownership** in [Subject], [Name] could independently address challenges more.",
-        "[Pronoun] is working on **consistently meeting all [Subject] deadlines** and ensuring task completeness.",
-        "Improving [Name]'s organization of [Subject] materials will aid [pronoun]'s responsibility.",
+        "[Name] is **developing [possessivePronoun] initiative** in [Subject] and would benefit from starting tasks earlier.",
+        "To strengthen [possessivePronoun] **sense of ownership** in [Subject], [Name] could independently address challenges more.",
+        "[SubjectPronoun] [v:is] working on **consistently meeting all [Subject] deadlines** and ensuring task completeness.",
+        "Improving [Name]'s organization of [Subject] materials will aid [possessivePronoun] responsibility.",
         "Taking more consistent steps to prepare for [Subject] lessons is an area for [Name]'s growth."
       ],
       needs_support: [
         "Building a **routine for [Subject] homework completion** is crucial for [Name]'s development.",
-        "[Name] is encouraged to take **greater personal responsibility** for [pronoun]'s learning outcomes in [Subject].",
+        "[Name] is encouraged to take **greater personal responsibility** for [possessivePronoun] learning outcomes in [Subject].",
         "Focusing on **organizing [Subject] materials** and tracking progress will significantly aid [Name]'s reliability.",
-        "[Pronoun] needs to focus on timely submission and completion of all [Subject] assignments.",
+        "[SubjectPronoun] [v:needs] to focus on timely submission and completion of all [Subject] assignments.",
         "Developing consistent self-discipline in [Subject] tasks is an important goal for [Name]."
       ]
     },
     Consistency: {
       excellent: [
         "[Name] exhibits **unwavering focus** and dedication in [Subject], producing consistently high-quality work.",
-        "[Pronoun]'s **remarkable consistency** in [Subject] effort and engagement allows [pronoun] to excel even in challenging areas.",
-        "The **reliability of [Name]'s performance** in [Subject] is a testament to [pronoun]'s sustained diligence.",
+        "[PossessivePronoun] **remarkable consistency** in [Subject] effort and engagement allows [objectPronoun] to excel even in challenging areas.",
+        "The **reliability of [Name]'s performance** in [Subject] is a testament to [possessivePronoun] sustained diligence.",
         "[Name] maintains exceptional engagement and thoroughness in all [Subject] activities.",
-        "[Pronoun] displays impressive perseverance when tackling complex [Subject] topics."
+        "[SubjectPronoun] [v:displays] impressive perseverance when tackling complex [Subject] topics."
       ],
       strong: [
         "[Name] consistently maintains **strong focus** during [Subject] lessons and tasks, leading to reliable output.",
-        "[Pronoun] demonstrates **consistent effort** and engagement in [Subject] coursework, keeping up with material well.",
-        "In [Subject], [pronoun] shows **commendable dedication**, regularly producing good quality work.",
-        "[Pronoun] is typically well-prepared and maintains a steady pace of learning in [Subject].",
-        "[Name] applies consistent diligence across [pronoun]'s [Subject] assignments."
+        "[SubjectPronoun] [v:demonstrates] **consistent effort** and engagement in [Subject] coursework, keeping up with material well.",
+        "In [Subject], [subjectPronoun] [v:shows] **commendable dedication**, regularly producing good quality work.",
+        "[SubjectPronoun] [v:is] typically well-prepared and maintains a steady pace of learning in [Subject].",
+        "[Name] applies consistent diligence across [possessivePronoun] [Subject] assignments."
       ],
       developing: [
-        "[Name] is working on improving [pronoun]'s **consistency in [Subject]**; minimizing distractions will help.",
+        "[Name] is working on improving [possessivePronoun] **consistency in [Subject]**; minimizing distractions will help.",
         "To achieve more **consistent results** in [Subject], [Name] could benefit from establishing regular study habits.",
-        "[Pronoun] sometimes struggles with **maintaining focus** on longer [Subject] tasks, an area for growth.",
-        "Encouraging [Name] to break down [Subject] assignments may help improve [pronoun]'s task completion consistency.",
+        "[SubjectPronoun] sometimes [v:struggles] with **maintaining focus** on longer [Subject] tasks, an area for growth.",
+        "Encouraging [Name] to break down [Subject] assignments may help improve [possessivePronoun] task completion consistency.",
         "[Name]'s concentration in [Subject] is developing, and sustained attention will yield greater results."
       ],
       needs_support: [
         "Developing **stronger habits for sustained focus** in [Subject] is a key area for [Name].",
         "Encouraging [Name] to **maintain consistent engagement** throughout [Subject] lessons.",
         "To improve **work completion consistency**, [Name] is encouraged to approach all [Subject] tasks with thoroughness.",
-        "[Pronoun] needs to prioritize staying engaged with [Subject] content to avoid gaps in understanding.",
+        "[SubjectPronoun] [v:needs] to prioritize staying engaged with [Subject] content to avoid gaps in understanding.",
         "Cultivating better time management skills for [Subject] assignments will aid [Name]'s consistency."
       ]
     },
     Communication: {
       excellent: [
         "[Name] articulates ideas with **exceptional clarity and confidence** in [Subject], profoundly enriching discussions.",
-        "[Pronoun] is an **outstanding communicator** in [Subject] class, making complex ideas accessible and engaging others.",
+        "[SubjectPronoun] [v:is] an **outstanding communicator** in [Subject] class, making complex ideas accessible and engaging others.",
         "The **quality of [Name]'s contributions** to [Subject] discussions demonstrates superb articulation and deep understanding.",
-        "[Name] consistently leads insightful conversations in [Subject] with [pronoun]'s thoughtful questions and responses.",
-        "[Pronoun] possesses a remarkable ability to convey complex [Subject] concepts effectively."
+        "[Name] consistently leads insightful conversations in [Subject] with [possessivePronoun] thoughtful questions and responses.",
+        "[SubjectPronoun] [v:possesses] a remarkable ability to convey complex [Subject] concepts effectively."
       ],
       strong: [
         "[Name] **communicates ideas clearly** and contributes meaningfully to [Subject] discussions.",
-        "[Pronoun] **engages actively** in [Subject] class, sharing insights that enhance understanding for others.",
-        "In [Subject], [pronoun]'s **communication is confident** and effective, making [pronoun]'s ideas easy to follow.",
-        "[Pronoun] readily participates and shares relevant observations in [Subject] activities.",
-        "[Name] articulates [pronoun]'s thoughts well during [Subject] discussions."
+        "[SubjectPronoun] **[v:engages] actively** in [Subject] class, sharing insights that enhance understanding for others.",
+        "In [Subject], [possessivePronoun] **communication is confident** and effective, making [possessivePronoun] ideas easy to follow.",
+        "[SubjectPronoun] readily [v:participates] and [v:shares] relevant observations in [Subject] activities.",
+        "[Name] articulates [possessivePronoun] thoughts well during [Subject] discussions."
       ],
       developing: [
-        "[Name] is **developing [pronoun]'s communication skills** in [Subject]; sharing ideas more frequently would be beneficial.",
-        "To enhance [pronoun]'s **participation in [Subject]**, [Name] could practice expressing thoughts more concisely.",
-        "[Pronoun] sometimes **hesitates to contribute** to [Subject] discussions, an area where increased confidence would help.",
-        "Encouraging [Name] to elaborate more on [pronoun]'s ideas in [Subject] will strengthen [pronoun]'s communication.",
+        "[Name] is **developing [possessivePronoun] communication skills** in [Subject]; sharing ideas more frequently would be beneficial.",
+        "To enhance [possessivePronoun] **participation in [Subject]**, [Name] could practice expressing thoughts more concisely.",
+        "[SubjectPronoun] sometimes **[v:hesitates] to contribute** to [Subject] discussions, an area where increased confidence would help.",
+        "Encouraging [Name] to elaborate more on [possessivePronoun] ideas in [Subject] will strengthen [possessivePronoun] communication.",
         "Exploring ways to contribute verbally in [Subject] more often is an area [Name] is working on."
       ],
       needs_support: [
         "Building **confidence in speaking up** in [Subject] class is an important goal for [Name]'s communication.",
-        "[Name] is encouraged to **articulate [pronoun]'s thoughts more fully** and seek opportunities to share ideas in [Subject].",
+        "[Name] is encouraged to **articulate [possessivePronoun] thoughts more fully** and seek opportunities to share ideas in [Subject].",
         "Focusing on **asking clarifying questions** and participating in basic [Subject] discussions will aid [Name]'s communication.",
         "More consistent participation in [Subject] classroom dialogue will greatly benefit [Name].",
-        "[Pronoun] needs to actively seek out opportunities to share thoughts and engage with peers in [Subject]."
+        "[SubjectPronoun] [v:needs] to actively seek out opportunities to share thoughts and engage with peers in [Subject]."
       ]
     }
   },
@@ -192,7 +192,7 @@ const feedbackFragments = {
     ],
     Responsibility: [
       "establishing a routine for reviewing [Subject] concepts and preparing for upcoming lessons.",
-      "taking initiative in planning [pronoun]'s [Subject] projects, breaking them into manageable steps.",
+      "taking initiative in planning [possessivePronoun] [Subject] projects, breaking them into manageable steps.",
       "consistently self-monitoring [Subject] assignments and deadlines."
     ],
     Consistency: [
@@ -201,7 +201,7 @@ const feedbackFragments = {
       "creating a dedicated space and time for [Subject] work daily to boost focus and routine."
     ],
     Communication: [
-      "proactively sharing [pronoun]'s initial thoughts in [Subject] discussions, even if brief.",
+      "proactively sharing [possessivePronoun] initial thoughts in [Subject] discussions, even if brief.",
       "practicing articulating ideas concisely and clearly, perhaps by summarizing [Subject] concepts.",
       "seeking opportunities to lead small group discussions or present findings in [Subject]."
     ]
@@ -210,23 +210,23 @@ const feedbackFragments = {
   // Overall concluding remarks based on general performance
   overall_conclusion: {
     high: [
-      "With [pronoun]'s evident talent and unwavering dedication, [Name] is poised for exceptional achievements in [Subject] and future endeavors.",
-      "[Name]'s contributions to [Subject] have been invaluable, and we eagerly anticipate [pronoun]'s continued success and leadership.",
+      "With [possessivePronoun] evident talent and unwavering dedication, [Name] is poised for exceptional achievements in [Subject] and future endeavors.",
+      "[Name]'s contributions to [Subject] have been invaluable, and we eagerly anticipate [possessivePronoun] continued success and leadership.",
       "Truly a pleasure to teach, [Name]'s future in [Subject] and beyond looks incredibly bright!",
       "Keep shining bright, [Name]! Your mastery in [Subject] is inspiring.",
       "[Name]'s remarkable progress in [Subject] sets a fantastic example for peers."
     ],
     medium: [
-      "As [Name] continues to apply [pronoun]'s efforts, [pronoun] will undoubtedly achieve even more significant milestones in [Subject].",
+      "As [Name] continues to apply [possessivePronoun] efforts, [subjectPronoun] will undoubtedly achieve even more significant milestones in [Subject].",
       "[Name]'s consistent hard work and positive attitude lay a strong foundation for continued success in [Subject].",
       "We look forward to witnessing [Name]'s further development and deepening understanding in [Subject].",
-      "The dedication [Name] shows in [Subject] is commendable, setting [pronoun] on a path for strong future progress.",
+      "The dedication [Name] shows in [Subject] is commendable, setting [objectPronoun] on a path for strong future progress.",
       "With sustained focus, [Name] is on track to excel even further in [Subject]."
     ],
     low: [
       "With focused effort and continued practice, [Name] has a great opportunity to build confidence and excel in [Subject].",
-      "We are committed to supporting [Name] in [pronoun]'s journey to strengthen these [Subject] skills and unlock [pronoun]'s full potential.",
-      "Encouraging [Name] to embrace challenges in [Subject] as learning opportunities will be key to [pronoun]'s sustained growth.",
+      "We are committed to supporting [Name] in [possessivePronoun] journey to strengthen these [Subject] skills and unlock [possessivePronoun] full potential.",
+      "Encouraging [Name] to embrace challenges in [Subject] as learning opportunities will be key to [possessivePronoun] sustained growth.",
       "By actively engaging with strategies for improvement, [Name] can make significant strides in [Subject].",
       "A consistent application of these strategies will undoubtedly pave the way for [Name]'s success in [Subject]."
     ]
@@ -238,7 +238,7 @@ const feedbackFragments = {
     but: ["However, ", "Nevertheless, ", "On the other hand, ", "Though, ", "Conversely, "],
     segue: [
         "Looking ahead, ", "To build on this, ", "For continued growth, ",
-        "To maximize [pronoun]'s potential, ", "Considering next steps, ",
+        "To maximize [possessivePronoun] potential, ", "Considering next steps, ",
         "With an eye on future development, ", "To solidify these skills, ",
         "As [Name] progresses, ", "Further steps include ",
         "A helpful focus for the next period will be "
@@ -249,7 +249,7 @@ const feedbackFragments = {
         "[Name] can further improve by ",
         "A valuable strategy for [Name] would be ",
         "We recommend [Name] explores ",
-        "To support [pronoun]'s learning, [Name] should try "
+        "To support [possessivePronoun] learning, [Name] should try "
     ]
   }
 };
@@ -388,10 +388,10 @@ function generateFeedback(name, pronoun, subject, sliders) {
   // If no specific low scores to recommend for, add a general forward-looking statement
   if (recommendationsAdded === 0) {
       if (overallLevel === 'high') {
-          addSegment([getRandomElement(feedbackFragments.connectors.segue) + "We are excited to see [Name] continue to push the boundaries of [pronoun]'s understanding in [Subject]."
+          addSegment([getRandomElement(feedbackFragments.connectors.segue) + "We are excited to see [Name] continue to push the boundaries of [possessivePronoun] understanding in [Subject]."
           ]);
       } else {
-          addSegment([getRandomElement(feedbackFragments.connectors.segue) + "We encourage [Name] to continue [pronoun]'s dedication to [Subject] as [pronoun] works towards even greater mastery."]);
+          addSegment([getRandomElement(feedbackFragments.connectors.segue) + "We encourage [Name] to continue [possessivePronoun] dedication to [Subject] as [subjectPronoun] [v:works] towards even greater mastery."]);
       }
   }
 
@@ -403,15 +403,40 @@ function generateFeedback(name, pronoun, subject, sliders) {
   // Join and replace placeholders
   let finalFeedback = feedbackSegments.join(" "); // Join with space first, then handle newlines for paragraphs
 
+    const isPlural = pronoun === "They";
+  const verbMap = {
+    "is": "are",
+    "shows": "show",
+    "shares": "share",
+    "seeks": "seek",
+    "demonstrates": "demonstrate",
+    "collaborates": "collaborate",
+    "needs": "need",
+    "exceeds": "exceed",
+    "manages": "manage",
+    "handles": "handle",
+    "displays": "display",
+    "struggles": "struggle",
+    "possesses": "possess",
+    "engages": "engage",
+    "participates": "participate",
+    "hesitates": "hesitate",
+    "works": "work"
+  };
+
+  const capitalizeFirstLetter = (string) => string.charAt(0).toUpperCase() + string.slice(1);
   return finalFeedback.replace(/\s+/g, ' ') // Clean up extra spaces
                        .replace(/\.\s*\./g, '.') // Fix double periods
                        .replace(/(\.|\?|!)\s*([A-Z])/g, '$1\n\n$2') // Add paragraph breaks after sentences before capital letters
                        .replace(/\[Name\]/g, name)
-                       .replace(/\[Pronoun\]/g, p.subject)
-                       .replace(/\[pronoun\]/g, p.object)
-                       .replace(/\[pronoun's\]/g, p.possessive)
-                       .replace(/\[pronounself\]/g, p.reflexive)
+                       .replace(/\[SubjectPronoun\]/g, p.subject)
+                       .replace(/\[subjectPronoun\]/g, p.subject.toLowerCase())
+                       .replace(/\[objectPronoun\]/g, p.object)
+                       .replace(/\[possessivePronoun\]/g, p.possessive)
+                       .replace(/\[PossessivePronoun\]/g, capitalizeFirstLetter(p.possessive))
+                       .replace(/\[reflexivePronoun\]/g, p.reflexive)
                        .replace(/\[Subject\]/g, subject)
+                       .replace(/\[v:([a-z]+)\]/g, (match, verb) => isPlural && verbMap[verb] ? verbMap[verb] : verb)
                        .trim();
 }
 
