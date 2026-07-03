@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Adaptive Feedback Generator</title>
+<style>
+  html, body { height: 100%; }
+  * { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
+                 "Inter", "Helvetica Neue", Arial, sans-serif;
+    background:
+      radial-gradient(circle at 15% 10%, rgba(120, 170, 255, 0.16), transparent 45%),
+      radial-gradient(circle at 85% 90%, rgba(180, 140, 255, 0.14), transparent 45%),
+      linear-gradient(180deg, #f5f5f7 0%, #eceef1 100%);
+    height: 100vh;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    box-sizing: border-box;
+    overflow: hidden;
+    color: #1d1d1f;
+    letter-spacing: -0.01em;
+  }
+  .main-container {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    gap: 1.25rem;
+    max-width: 1200px;
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+  }
+  @media (max-width: 720px) {
+    html, body { height: auto; }
+    body { min-height: 100vh; overflow: auto; padding: 1.5rem 1rem; }
+    .main-container { flex-direction: column; height: auto; max-height: none; }
+    .panel { height: auto; max-height: none; overflow-y: visible; }
+  }
+  .panel {
+    background: rgba(255, 255, 255, 0.72);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 1.4rem;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04), 0 20px 40px -18px rgba(0,0,0,0.18);
+    padding: 1.4rem 1.6rem;
+    flex: 1;
+    min-width: 300px;
+    box-sizing: border-box;
+    height: 100%;
+    overflow-y: auto;
+  }
+  h1, h2 {
+    font-weight: 600;
+    text-align: center;
+    color: #1d1d1f;
+    margin: 0 0 0.9rem;
+    letter-spacing: -0.02em;
+  }
+  h1 { font-size: 1.25rem; }
+  h2 { font-size: 1.15rem; }
+  form { display: flex; flex-direction: column; gap: 0.55rem; }
+  label { display: block; font-size: 0.75rem; font-weight: 590; color: #6e6e73; margin-bottom: 0.15rem; text-transform: uppercase; letter-spacing: 0.03em; }
+  input[type="text"], select {
+    width: 100%; box-sizing: border-box; padding: 0.5rem 0.65rem;
+    border: 1px solid rgba(0,0,0,0.08); background: rgba(118,118,128,0.06);
+    border-radius: 0.6rem; font-size: 0.9rem; color: #1d1d1f;
+    font-family: inherit; transition: box-shadow 0.15s, border-color 0.15s;
+  }
+  input[type="text"]:focus, select:focus {
+    outline: none; border-color: #0a84ff; box-shadow: 0 0 0 3px rgba(10,132,255,0.18);
+    background: #fff;
+  }
+  .slider-container { position: relative; margin: 0.5rem 0; }
+  .slider-label { font-size: 0.8rem; font-weight: 590; color: #1d1d1f; margin-bottom: 0.3rem; display: block; letter-spacing: -0.01em; }
+  .slider-value {
+    position: absolute; top: -1.35rem; left: 50%; transform: translateX(-50%);
+    background: #1d1d1f; color: #fff; padding: 0.12rem 0.45rem; border-radius: 0.35rem;
+    font-size: 0.68rem; font-weight: 600; opacity: 0; transition: opacity 0.15s; white-space: nowrap;
+  }
+  input[type="range"]:hover + .slider-value, input[type="range"]:focus + .slider-value { opacity: 1; }
+  .tick-marks { display: flex; justify-content: space-between; margin-top: 0.15rem; font-size: 0.58rem; color: #a1a1a6; font-variant-numeric: tabular-nums; }
+  input[type="range"] {
+    -webkit-appearance: none; appearance: none; width: 100%; height: 4px;
+    background: linear-gradient(90deg, #0a84ff 0%, #0a84ff var(--fill, 50%), rgba(118,118,128,0.18) var(--fill, 50%));
+    border-radius: 3px; outline: none; transition: box-shadow 0.15s; margin: 0.35rem 0 0.1rem;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 18px; height: 18px; background: #ffffff;
+    border-radius: 50%; cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,0.25), 0 0 0 1px rgba(0,0,0,0.04);
+    border: none; margin-top: -7px;
+  }
+  input[type="range"]::-moz-range-track { height: 4px; border-radius: 3px; background: rgba(118,118,128,0.18); }
+  input[type="range"]::-moz-range-progress { height: 4px; border-radius: 3px; background: #0a84ff; }
+  input[type="range"]::-moz-range-thumb {
+    width: 18px; height: 18px; background: #fff; border: none;
+    border-radius: 50%; cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,0.25), 0 0 0 1px rgba(0,0,0,0.04);
+  }
+  input[type="range"]:focus::-webkit-slider-thumb { box-shadow: 0 0 0 4px rgba(10,132,255,0.2); }
+  .btn-row { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 0.5rem; }
+  button {
+    cursor: pointer; border: none; font-size: 0.85rem; font-weight: 590;
+    padding: 0.6rem 0.9rem; border-radius: 0.85rem; transition: transform 0.1s, background 0.15s, box-shadow 0.15s;
+    font-family: inherit; letter-spacing: -0.01em;
+  }
+  button:active { transform: scale(0.97); }
+  .btn-primary { flex: 1; min-width: 140px; background: #0a84ff; color: white; box-shadow: 0 1px 2px rgba(10,132,255,0.3); }
+  .btn-primary:hover { background: #0071e3; }
+  .btn-secondary { flex: 1; min-width: 100px; background: rgba(118,118,128,0.12); color: #1d1d1f; }
+  .btn-secondary:hover { background: rgba(118,118,128,0.2); }
+  .btn-regenerate { background: #af52de; color: white; }
+  .btn-regenerate:hover { background: #9a3fc7; }
+  .btn-copy { background: #30b855; color: white; }
+  .btn-copy:hover { background: #279e48; }
+  .output-panel { display: flex; flex-direction: column; justify-content: space-between; }
+  .output-text {
+    animation: fadeIn 0.4s ease-in;
+    margin-top: 0.5rem;
+    padding: 1rem 1.1rem;
+    background: rgba(10,132,255,0.06);
+    border: 1px solid rgba(10,132,255,0.12);
+    border-radius: 0.9rem;
+    color: #1d1d1f;
+    flex-grow: 1;
+    line-height: 1.55;
+    font-size: 0.9rem;
+    overflow-y: auto;
+  }
+  .output-text p { margin: 0 0 0.7rem; }
+  .output-text p:last-child { margin-bottom: 0; }
+  .output-text strong { color: #0a5fc4; font-weight: 600; }
+  .hidden { display: none; }
+  .placeholder-hint { color: #a1a1a6; font-size: 0.8rem; text-align: center; margin-top: 0.75rem; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+
+  <div class="main-container">
+    <div class="panel">
+      <h1>Adaptive Feedback Generator</h1>
+      <form id="feedbackForm">
+        <div>
+          <label for="name">Student Name:</label>
+          <input type="text" id="name" required />
+        </div>
+        <div>
+          <label for="pronoun">Pronoun:</label>
+          <select id="pronoun">
+            <option value="She">She/Her</option>
+            <option value="He">He/Him</option>
+            <option value="They">They/Them</option>
+          </select>
+        </div>
+        <div>
+          <label for="subject">Subject:</label>
+          <input type="text" id="subject" placeholder="e.g., Mathematics, History, Art" required />
+        </div>
+
+        <div class="slider-container">
+          <label class="slider-label">Reasoning &amp; Understanding</label>
+          <input type="range" min="1" max="10" value="5" id="slider1" />
+          <span class="slider-value" id="slider1-value">5</span>
+          <div class="tick-marks"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span></div>
+        </div>
+        <div class="slider-container">
+          <label class="slider-label">Respect &amp; Collaboration</label>
+          <input type="range" min="1" max="10" value="5" id="slider2" />
+          <span class="slider-value" id="slider2-value">5</span>
+          <div class="tick-marks"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span></div>
+        </div>
+        <div class="slider-container">
+          <label class="slider-label">Responsibility &amp; Initiative</label>
+          <input type="range" min="1" max="10" value="5" id="slider3" />
+          <span class="slider-value" id="slider3-value">5</span>
+          <div class="tick-marks"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span></div>
+        </div>
+        <div class="slider-container">
+          <label class="slider-label">Consistency &amp; Focus</label>
+          <input type="range" min="1" max="10" value="5" id="slider4" />
+          <span class="slider-value" id="slider4-value">5</span>
+          <div class="tick-marks"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span></div>
+        </div>
+        <div class="slider-container">
+          <label class="slider-label">Communication &amp; Participation</label>
+          <input type="range" min="1" max="10" value="5" id="slider5" />
+          <span class="slider-value" id="slider5-value">5</span>
+          <div class="tick-marks"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span></div>
+        </div>
+
+        <div class="btn-row">
+          <button type="submit" class="btn-primary">Generate Feedback</button>
+          <button type="button" id="resetBtn" class="btn-secondary">Reset</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="panel output-panel">
+      <h2>Generated Feedback</h2>
+      <div id="feedbackOutput" class="output-text hidden"></div>
+      <p id="placeholderHint" class="placeholder-hint">Fill in the details and adjust the sliders to generate feedback.</p>
+      <div style="display:flex; gap:1rem; flex-wrap:wrap;">
+        <button id="regenerateBtn" class="btn-copy btn-regenerate hidden" style="flex:1;">Rephrase</button>
+        <button id="copyBtn" class="btn-copy hidden" style="flex:1;">Copy Feedback</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+// -----------------------------------------------------------------------
+// Phrase banks. Each tier has extra variants and varied sentence openers
+// (not always "[Name]" first) so consecutive reports don't all read the
+// same way. Markdown-style **bold** is converted to <strong> at render time.
+// -----------------------------------------------------------------------
+const feedbackFragments = {
+  overall_intro: {
+    high: [
+      "It's genuinely inspiring to reflect on [Name]'s progress in [Subject] this period.",
+      "As we look back at [Name]'s engagement with [Subject], [pronoun]'s outstanding progress stands out.",
+      "[Name] has excelled in [Subject] this term, showing remarkable dedication throughout.",
+      "This term, [Name]'s performance in [Subject] has been consistently exemplary.",
+      "Watching [Name] work through [Subject] this period has been a real highlight.",
+      "There's a lot to celebrate in how [Name] has approached [Subject] this term.",
+      "[Name] has set a high bar in [Subject] this period, and it shows."
+    ],
+    medium: [
+      "Reflecting on [Name]'s progress in [Subject] this term, we've seen real growth.",
+      "This period, [Name] has been building solid foundations in [Subject] through consistent effort.",
+      "We've seen [Name] engage thoughtfully with [Subject], making steady strides along the way.",
+      "[Name] has shown commendable dedication to [Subject] throughout this period.",
+      "It's clear [Name] is developing a stronger grasp of [Subject] concepts.",
+      "[Name]'s work in [Subject] this term reflects steady, honest progress.",
+      "There's a good rhythm to [Name]'s engagement with [Subject] this period."
+    ],
+    low: [
+      "Considering [Name]'s work in [Subject] this period, there are clear opportunities ahead.",
+      "As [Name] continues to develop in [Subject], a few focused changes will help a great deal.",
+      "This term in [Subject] presents a real chance for [Name] to build stronger habits.",
+      "[Name] is encouraged to try some new approaches to [pronoun]'s work in [Subject].",
+      "For [Name] to move forward in [Subject], a renewed focus on the basics will help.",
+      "[Name]'s [Subject] work this period points to a few areas worth extra attention.",
+      "With some targeted support, [Name] has a lot of room to grow in [Subject] this term."
+    ]
+  },
+
+  observations: {
+    Reasoning: {
+      excellent: [
+        "[Pronoun]'s **analytical depth** in [Subject] is exceptional, often leading to genuinely novel solutions.",
+        "[Name] consistently shows a **deep understanding** of complex [Subject] concepts and applies them creatively.",
+        "The **clarity of [pronoun's] thinking** in [Subject] problem-solving stands out.",
+        "[Pronoun]'s ability to work through and interpret [Subject] information is well beyond grade level.",
+        "[Name] makes insightful connections within [Subject] that many peers haven't reached yet.",
+        "It's rare to see reasoning as sharp as [Name]'s in [Subject] at this stage."
+      ],
+      strong: [
+        "[Pronoun] shows a **solid grasp of core [Subject] concepts** and applies them effectively.",
+        "[Name]'s **analytical skills** in [Subject] are well developed, letting [pronoun] make strong connections.",
+        "In [Subject], [pronounSubj] is **quick to pick up new ideas** and reason through challenges.",
+        "[Pronoun] consistently shows strong critical thinking when working through [Subject] material.",
+        "[Name] can reliably interpret and apply [Subject] principles without much prompting.",
+        "[Name]'s reasoning in [Subject] is dependable — [pronoun] rarely needs things re-explained."
+      ],
+      developing: [
+        "[Name] is actively **building [pronoun]'s reasoning** in [Subject], growing more comfortable with harder ideas.",
+        "To strengthen [pronoun]'s **conceptual understanding** in [Subject], [Name] would benefit from deeper practice.",
+        "[Pronoun] shows **potential in analytical tasks** within [Subject], though [pronoun] still leans on guidance.",
+        "Consolidating the basics of reasoning in [Subject] is something [Name] is currently working through.",
+        "[Name]'s grasp of [Subject] concepts is progressing, with deeper analysis as an ongoing goal.",
+        "[Name] is starting to reason more independently in [Subject], and that's worth encouraging."
+      ],
+      needs_support: [
+        "Building a **stronger foundation in [Subject] concepts** is a key next step for [Name].",
+        "Encouraging [Name] to **ask clarifying questions** in [Subject] will help [pronoun]'s understanding a lot.",
+        "[Pronoun] would benefit from focused practice to **solidify [pronoun]'s reasoning** in [Subject].",
+        "[Name] needs to prioritize the basic analytical approaches that [Subject] work depends on.",
+        "Understanding the 'why' behind [Subject] solutions, not just the steps, is the main area to grow.",
+        "[Name] is still finding [pronoun]'s footing with [Subject] reasoning, and that's the priority for now."
+      ]
+    },
+    Respect: {
+      excellent: [
+        "[Name]'s **empathy and respect** make [Subject] class a genuinely welcoming space.",
+        "[Pronoun] is an **exemplary collaborator**, consistently lifting group dynamics in [Subject].",
+        "The **thoughtfulness [Name] brings to interactions** in [Subject] is worth noting.",
+        "[Pronoun]'s positive influence shows in every collaborative task in [Subject].",
+        "[Name] consistently models strong interpersonal skills in the [Subject] classroom.",
+        "Peers clearly trust [Name] during [Subject] group work — that's earned, not automatic."
+      ],
+      strong: [
+        "[Name] consistently shows **respect for peers and instructors**, contributing positively to [Subject] activities.",
+        "[Pronoun] **collaborates well**, listening and sharing ideas courteously in [Subject].",
+        "In [Subject], [pronoun]'s **considerate manner** fosters positive group interactions.",
+        "[Pronoun] shows good teamwork and a respectful attitude across [Subject] settings.",
+        "[Name] contributes to a genuinely positive atmosphere in [Subject] class.",
+        "[Name] is generally easy to pair with in [Subject] — respectful and dependable."
+      ],
+      developing: [
+        "[Name] is working on **consistent, inclusive respect** in [Subject], especially during disagreements.",
+        "To sharpen [pronoun]'s **collaborative impact** in [Subject], [Name] could practice active listening more.",
+        "[Pronoun] sometimes needs a nudge to **acknowledge different perspectives** during [Subject] group work.",
+        "Cultivating patience during [Subject] group discussions is an area for [Name] to develop.",
+        "[Name] is learning to navigate differing opinions more constructively in [Subject].",
+        "[Name]'s respect for peers is generally there, but consistency under pressure is still developing."
+      ],
+      needs_support: [
+        "Focusing on **active listening and empathy** in [Subject] discussions is an important goal for [Name].",
+        "A more **consistently respectful approach**, especially when opinions differ, matters for [Name] in [Subject].",
+        "[Name] is encouraged to bring a **more open attitude** to [Subject] group tasks.",
+        "Improving how [pronounSubj] responds to peers' ideas in [Subject] will help collaboration a lot.",
+        "A more patient approach during [Subject] group work would benefit [Name] going forward.",
+        "[Name] needs support building the habit of respectful collaboration in [Subject]."
+      ]
+    },
+    Responsibility: {
+      excellent: [
+        "[Name]'s **proactive ownership** of [Subject] tasks is outstanding — [pronounSubj] consistently exceeds expectations.",
+        "[Pronoun] shows **exceptional initiative** in [Subject], often seeking out extra learning independently.",
+        "The **reliability and care** [Name] brings to [Subject] assignments is genuinely commendable.",
+        "[Name] consistently shows real self-direction and accountability in [Subject].",
+        "[Pronoun] manages [pronoun]'s [Subject] workload with impressive organization and foresight.",
+        "[Name] is the kind of student a teacher doesn't have to chase for [Subject] work."
+      ],
+      strong: [
+        "[Name] consistently **takes ownership of [Subject] tasks**, completing them diligently and on time.",
+        "[Pronoun] shows **good initiative** in [Subject] class, managing [pronoun]'s responsibilities well.",
+        "In [Subject], [pronounSubj] is a **reliable student** who consistently meets expectations.",
+        "[Pronoun] handles [Subject] assignments with a solid sense of follow-through.",
+        "[Name] generally takes a proactive approach to [pronoun]'s [Subject] learning.",
+        "[Name]'s work habits in [Subject] are steady and trustworthy."
+      ],
+      developing: [
+        "[Name] is **building [pronoun]'s initiative** in [Subject] and would benefit from starting tasks earlier.",
+        "To strengthen [pronoun]'s **sense of ownership** in [Subject], [Name] could address challenges more independently.",
+        "[Pronoun] is working on **consistently meeting [Subject] deadlines** and finishing tasks fully.",
+        "Better organization of [Subject] materials would support [pronoun]'s responsibility.",
+        "Preparing more consistently for [Subject] lessons is an area for [Name] to grow into.",
+        "[Name]'s follow-through in [Subject] is improving but still uneven week to week."
+      ],
+      needs_support: [
+        "Building a **routine for [Subject] homework** is a crucial next step for [Name].",
+        "[Name] is encouraged to take **greater ownership** of [pronoun]'s learning outcomes in [Subject].",
+        "Focusing on **organizing [Subject] materials** and tracking progress will help [Name]'s reliability.",
+        "[Pronoun] needs to prioritize timely submission and completion of [Subject] assignments.",
+        "Building consistent self-discipline around [Subject] tasks is an important goal for [Name].",
+        "[Name] needs structured support to build reliable [Subject] work habits."
+      ]
+    },
+    Consistency: {
+      excellent: [
+        "[Name] shows **unwavering focus** in [Subject], consistently producing high-quality work.",
+        "[Pronoun]'s **remarkable consistency** in [Subject] lets [pronoun] excel even in harder areas.",
+        "The **reliability of [Name]'s performance** in [Subject] reflects real, sustained diligence.",
+        "[Name] maintains exceptional engagement and thoroughness across all [Subject] activities.",
+        "[Pronoun] shows impressive perseverance when tackling complex [Subject] topics.",
+        "[Name]'s output in [Subject] rarely dips — that steadiness is a real strength."
+      ],
+      strong: [
+        "[Name] consistently maintains **strong focus** during [Subject] lessons, leading to reliable results.",
+        "[Pronoun] shows **consistent effort** in [Subject] coursework, keeping pace with the material well.",
+        "In [Subject], [pronounSubj] shows **commendable dedication**, regularly producing solid work.",
+        "[Pronoun] is generally well-prepared and keeps a steady pace of learning in [Subject].",
+        "[Name] applies consistent effort across [pronoun]'s [Subject] assignments.",
+        "[Name]'s effort in [Subject] rarely wavers, even on harder topics."
+      ],
+      developing: [
+        "[Name] is working on **improving consistency** in [Subject]; minimizing distractions would help.",
+        "To achieve more **consistent results** in [Subject], [Name] could build regular study habits.",
+        "[Pronoun] sometimes struggles with **maintaining focus** on longer [Subject] tasks.",
+        "Breaking [Subject] assignments into smaller steps may help [pronoun]'s task completion.",
+        "[Name]'s concentration in [Subject] is improving, and sustained attention will pay off.",
+        "[Name]'s effort in [Subject] tends to come in bursts rather than a steady rhythm."
+      ],
+      needs_support: [
+        "Developing **stronger habits for sustained focus** in [Subject] is a key area for [Name].",
+        "Encouraging [Name] to **stay engaged** throughout [Subject] lessons will make a real difference.",
+        "To improve **completion consistency**, [Name] is encouraged to approach [Subject] tasks thoroughly.",
+        "[Pronoun] needs to prioritize staying engaged with [Subject] content to avoid gaps.",
+        "Better time management for [Subject] assignments would help [Name]'s consistency.",
+        "[Name] needs consistent routines built around [Subject] to reduce the current unevenness."
+      ]
+    },
+    Communication: {
+      excellent: [
+        "[Name] articulates ideas with **exceptional clarity and confidence** in [Subject], enriching every discussion.",
+        "[Pronoun] is an **outstanding communicator** in [Subject], making complex ideas accessible to others.",
+        "The **quality of [Name]'s contributions** to [Subject] discussions shows real depth of understanding.",
+        "[Name] consistently leads insightful conversations in [Subject] with thoughtful questions.",
+        "[Pronoun] conveys complex [Subject] concepts to peers with real skill.",
+        "[Name]'s voice in [Subject] discussions consistently raises the level of the conversation."
+      ],
+      strong: [
+        "[Name] **communicates ideas clearly** and contributes meaningfully to [Subject] discussions.",
+        "[Pronoun] **engages actively** in [Subject] class, sharing insights that help others understand.",
+        "In [Subject], [pronoun]'s **communication is confident** and easy to follow.",
+        "[Pronoun] readily participates and shares relevant observations in [Subject].",
+        "[Name] articulates [pronoun]'s thoughts well during [Subject] discussions.",
+        "[Name] speaks up regularly in [Subject] and contributes useful ideas."
+      ],
+      developing: [
+        "[Name] is **developing [pronoun]'s communication skills** in [Subject]; sharing ideas more often would help.",
+        "To build [pronoun]'s **participation in [Subject]**, [Name] could practice being more concise.",
+        "[Pronoun] sometimes **hesitates to contribute** to [Subject] discussions — more confidence would help.",
+        "Encouraging [Name] to elaborate more in [Subject] will strengthen [pronoun]'s communication.",
+        "Finding ways to contribute verbally more often in [Subject] is something [Name] is working on.",
+        "[Name] has good ideas in [Subject] but doesn't always volunteer them yet."
+      ],
+      needs_support: [
+        "Building **confidence in speaking up** in [Subject] class is an important goal for [Name].",
+        "[Name] is encouraged to **share [pronoun]'s thoughts more fully** during [Subject] discussions.",
+        "Focusing on **asking clarifying questions** and joining basic [Subject] discussion will help [Name].",
+        "More consistent participation in [Subject] dialogue would benefit [Name] greatly.",
+        "[Pronoun] needs to actively look for chances to share thoughts and engage with peers in [Subject].",
+        "[Name] needs encouragement and low-pressure openings to speak up more in [Subject]."
+      ]
+    }
+  },
+
+  recommendations: {
+    Reasoning: [
+      "engaging with challenging problems independently rather than waiting for a walkthrough.",
+      "practicing critical thinking by comparing different viewpoints in [Subject].",
+      "seeking deeper conceptual understanding rather than rote memorization in [Subject].",
+      "talking through [pronoun]'s reasoning out loud before writing a final answer."
+    ],
+    Respect: [
+      "continuing to practice active listening and understanding different perspectives.",
+      "proactively including all group members and recognizing their contributions in [Subject] group work.",
+      "focusing on mindful communication, especially when opinions differ in [Subject].",
+      "checking in with quieter group members during [Subject] collaborative tasks."
+    ],
+    Responsibility: [
+      "establishing a routine for reviewing [Subject] concepts and preparing for upcoming lessons.",
+      "taking initiative in planning [pronoun]'s [Subject] projects, breaking them into manageable steps.",
+      "consistently self-monitoring [Subject] assignments and deadlines.",
+      "using a simple checklist to track [Subject] tasks and due dates."
+    ],
+    Consistency: [
+      "experimenting with different study techniques in [Subject] to find what minimizes distractions.",
+      "focusing on finishing every part of a [Subject] task, even the smaller pieces, to build consistency.",
+      "setting aside a dedicated time and space for [Subject] work each day.",
+      "using short, timed work sessions to build a steadier [Subject] routine."
+    ],
+    Communication: [
+      "proactively sharing [pronoun]'s initial thoughts in [Subject] discussions, even if brief.",
+      "practicing articulating ideas concisely, perhaps by summarizing [Subject] concepts aloud.",
+      "seeking chances to lead small group discussions or present findings in [Subject].",
+      "starting with one comment per discussion and building from there in [Subject]."
+    ]
+  },
+
+  overall_conclusion: {
+    high: [
+      "With [pronoun]'s evident talent and steady dedication, [Name] is well positioned for continued success in [Subject].",
+      "[Name]'s contributions to [Subject] have been genuinely valuable, and we look forward to what comes next.",
+      "It has been a pleasure to see [Name]'s growth in [Subject] this term.",
+      "Keep it up, [Name] — [pronoun]'s work in [Subject] is genuinely inspiring to see.",
+      "[Name]'s progress in [Subject] sets a strong example for peers this term."
+    ],
+    medium: [
+      "As [Name] continues applying [pronoun]'s effort, [pronounSubj] will keep reaching new milestones in [Subject].",
+      "[Name]'s steady hard work and positive attitude are a strong foundation for continued progress in [Subject].",
+      "We look forward to seeing [Name]'s understanding deepen further in [Subject].",
+      "The dedication [Name] shows in [Subject] sets [pronoun] up well for continued progress.",
+      "With sustained focus, [Name] is on track to grow further in [Subject]."
+    ],
+    low: [
+      "With focused effort and continued practice, [Name] has a real opportunity to build confidence in [Subject].",
+      "We're committed to supporting [Name] in strengthening these [Subject] skills going forward.",
+      "Treating challenges in [Subject] as learning opportunities will help [Name]'s growth over time.",
+      "By engaging with these strategies, [Name] can make real progress in [Subject].",
+      "Consistent effort with these strategies will help [Name] move forward in [Subject]."
+    ]
+  },
+
+  connectors: {
+    and: ["Additionally, ", "Furthermore, ", "In addition, ", "Beyond this, ", "At the same time, ", "Alongside this, "],
+    but: ["That said, ", "At the same time, ", "On the other hand, ", "Meanwhile, ", "Alongside these strengths, "],
+    segue: [
+      "Looking ahead, ", "To build on this, ", "For continued growth, ",
+      "To help [pronoun] move forward, ", "Considering next steps, ",
+      "With an eye on future development, ", "As [Name] progresses, ",
+      "For next term, "
+    ],
+    encouragement: [
+      "we encourage [Name] to focus on ",
+      "it would help for [Name] to consider ",
+      "[Name] can improve further by ",
+      "a useful strategy for [Name] would be ",
+      "we'd recommend [Name] try ",
+      "supporting [pronoun]'s learning further, [Name] should try "
+    ]
+  }
+};
+
+const categories = ["Reasoning", "Respect", "Responsibility", "Consistency", "Communication"];
+
+const pronounForms = {
+  She: { subject: "She", subjectLower: "she", object: "her", possessive: "her", possessiveCap: "Her", reflexive: "herself" },
+  He: { subject: "He", subjectLower: "he", object: "him", possessive: "his", possessiveCap: "His", reflexive: "himself" },
+  They: { subject: "They", subjectLower: "they", object: "them", possessive: "their", possessiveCap: "Their", reflexive: "themselves" }
+};
+
+function getRandomElement(arr, exclude) {
+  if (!arr || arr.length === 0) return "";
+  const pool = exclude ? arr.filter(x => x !== exclude) : arr;
+  const useArr = pool.length ? pool : arr;
+  return useArr[Math.floor(Math.random() * useArr.length)];
+}
+
+function selectFragmentByScore(category, score) {
+  const fragments = feedbackFragments.observations[category];
+  if (score >= 9) return getRandomElement(fragments.excellent);
+  if (score >= 7) return getRandomElement(fragments.strong);
+  if (score >= 4) return getRandomElement(fragments.developing);
+  return getRandomElement(fragments.needs_support);
+}
+
+function calculateAverageScore(scores) {
+  const sum = Object.values(scores).reduce((a, c) => a + c, 0);
+  return sum / Object.keys(scores).length;
+}
+
+function getOverallPerformanceLevel(avg) {
+  if (avg >= 8) return "high";
+  if (avg >= 5) return "medium";
+  return "low";
+}
+
+// Converts **bold** markdown into <strong> and escapes any stray HTML first.
+function mdBoldToHtml(text) {
+  const escaped = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  return escaped.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+}
+
+// Fragments are written with singular verb conjugation ("shows", "needs",
+// "is") since most are authored around he/she. When the pronoun set is
+// singular "they", those verbs need their plural form ("show", "need",
+// "are") for correct subject-verb agreement ("They need" not "They needs").
+const THEY_VERB_FIXES = {
+  shows: "show", conveys: "convey", handles: "handle", manages: "manage",
+  needs: "need", participates: "participate", struggles: "struggle",
+  exceeds: "exceed", responds: "respond", leans: "lean", is: "are",
+  articulates: "articulate", applies: "apply", maintains: "maintain",
+  displays: "display", possesses: "possess", makes: "make",
+  collaborates: "collaborate", keeps: "keep", shares: "share",
+  participates: "participate"
+};
+
+function fixTheyAgreement(text, pronounKey) {
+  if (pronounKey !== "They") return text;
+  let fixed = text;
+  Object.entries(THEY_VERB_FIXES).forEach(([singular, plural]) => {
+    const re = new RegExp(`\\b(They|they)\\s+${singular}\\b`, "g");
+    fixed = fixed.replace(re, (m, subj) => `${subj} ${plural}`);
+  });
+  return fixed;
+}
+
+function fillPlaceholders(text, name, subject, p) {
+  return text
+    .replace(/\[Name\]/g, name)
+    // "[Pronoun]'s" at a sentence start is possessive ("Her analytical depth"),
+    // not a contraction ("She's analytical depth") — must be caught before the
+    // plain [Pronoun] -> subject-case replacement below.
+    .replace(/\[Pronoun\]'s/g, p.possessiveCap)
+    .replace(/\[Pronoun\]/g, p.subject)
+    // Catches both the "[pronoun's]" token AND "[pronoun]'s" (possessive written
+    // as pronoun + apostrophe-s inside the fragment text) so it never renders
+    // as "him's" / "her's" / "them's".
+    .replace(/\[pronoun's\]/g, p.possessive)
+    .replace(/\[pronoun\]'s/g, p.possessive)
+    .replace(/\[pronounSubj\]/g, p.subjectLower)
+    .replace(/\[pronoun\]/g, p.object)
+    .replace(/\[pronounself\]/g, p.reflexive)
+    .replace(/\[Subject\]/g, subject);
+}
+
+const ALL_CONNECTORS = new Set([
+  ...feedbackFragments.connectors.and,
+  ...feedbackFragments.connectors.but
+]);
+
+function lowercaseFirst(text) {
+  if (!text) return text;
+  return text.charAt(0).toLowerCase() + text.slice(1);
+}
+
+function joinSentences(parts, protectedWord) {
+  // Joins fragments into a natural paragraph. Whenever a part is a mid-sentence
+  // connector ("Meanwhile, ", "Additionally, "), the fragment right after it
+  // gets its leading capital lowered so it doesn't read as a new sentence
+  // ("Meanwhile, The clarity..." -> "Meanwhile, the clarity..."). The
+  // student's own name is protected from this so "Sita makes..." never
+  // becomes "sita makes...".
+  const clean = parts.filter(Boolean);
+  const startsWithProtectedWord = (text) => protectedWord && text.startsWith(protectedWord);
+  const adjusted = clean.map((part, i) => {
+    const prev = clean[i - 1];
+    if (prev && ALL_CONNECTORS.has(prev) && !startsWithProtectedWord(part)) return lowercaseFirst(part);
+    return part;
+  });
+  return adjusted
+    .join(" ")
+    .replace(/\s+/g, " ")
+    .replace(/\.\s*\./g, ".")
+    .trim();
+}
+
+// -----------------------------------------------------------------------
+// Structure engine: several distinct ways to shape each paragraph. Which
+// path runs is chosen at random per generation, so the same slider values
+// can come back as noticeably different feedback each time — varied
+// sentence order, varied opening style, varied number of points covered —
+// not just swapped synonyms inside one fixed template.
+// -----------------------------------------------------------------------
+
+function buildRecommendationClause(cat, cat2) {
+  const segue = getRandomElement(feedbackFragments.connectors.segue);
+  const encouragement = getRandomElement(feedbackFragments.connectors.encouragement);
+  const rec = getRandomElement(feedbackFragments.recommendations[cat]);
+  let text = segue + encouragement + rec;
+  if (cat2) {
+    const rec2 = getRandomElement(feedbackFragments.recommendations[cat2]);
+    text += " " + getRandomElement(feedbackFragments.connectors.and) + rec2;
+  }
+  return text;
+}
+
+function buildForwardLook(overallLevel) {
+  return overallLevel === "high"
+    ? getRandomElement(feedbackFragments.connectors.segue) + "we're excited to see [Name] continue pushing the boundaries of [pronoun]'s understanding in [Subject]."
+    : getRandomElement(feedbackFragments.connectors.segue) + "we encourage [Name] to keep up [pronoun]'s dedication to [Subject] while working toward even greater mastery.";
+}
+
+// --- Paragraph A (opening + observations) structure variants ---
+
+const paragraphAVariants = [
+  // A1 — classic: overall framing first, then strengths, contrast, then improvements
+  (ctx) => {
+    const parts = [ctx.pickIntro()];
+    parts.push(...ctx.strengths);
+    if (ctx.strengths.length && ctx.improvements.length) parts.push(getRandomElement(feedbackFragments.connectors.but));
+    parts.push(...ctx.improvements);
+    return parts;
+  },
+  // A2 — lead with the single strongest (or most notable) observation, framing comes second
+  (ctx) => {
+    const lead = ctx.strengths[0] || ctx.improvements[0];
+    const rest = [...ctx.strengths.slice(ctx.strengths[0] ? 1 : 0), ...ctx.improvements.slice(ctx.improvements[0] === lead ? 1 : 0)];
+    const parts = [lead, ctx.pickIntro()];
+    if (rest.length && ctx.strengths.length && ctx.improvements.length) parts.push(getRandomElement(feedbackFragments.connectors.but));
+    parts.push(...rest);
+    return parts;
+  },
+  // A3 — compact contrast: skip the generic intro line entirely, go straight to strength vs. improvement
+  (ctx) => {
+    if (!ctx.strengths.length || !ctx.improvements.length) return null; // needs both to work
+    const parts = [ctx.strengths[0], getRandomElement(feedbackFragments.connectors.but), ctx.improvements[0]];
+    if (ctx.strengths.length > 1) parts.push(getRandomElement(feedbackFragments.connectors.and), ctx.strengths[1]);
+    return parts;
+  },
+  // A4 — growth-forward framing: open by naming the focus area, circle back to strengths after
+  (ctx) => {
+    if (!ctx.improvements.length) return null;
+    const parts = [ctx.pickIntro(), ...ctx.improvements];
+    if (ctx.strengths.length) parts.push(getRandomElement(feedbackFragments.connectors.but), ...ctx.strengths);
+    return parts;
+  }
+];
+
+// --- Paragraph B (recommendation + conclusion) structure variants ---
+
+const paragraphBVariants = [
+  // B1 — recommendation, then conclusion
+  (ctx) => [ctx.recommendationText, ctx.conclusion],
+  // B2 — conclusion first, recommendation as the closing forward-look
+  (ctx) => [ctx.conclusion, ctx.recommendationText],
+  // B3 — recommendation folded in mid-sentence, conclusion leads
+  (ctx) => {
+    if (!ctx.hasSpecificRec) return null; // only makes sense with a real recommendation, not the generic forward-look
+    return [ctx.conclusion, ctx.recommendationText];
+  }
+];
+
+function pickVariant(variants, ctx) {
+  const viable = variants.map(fn => fn(ctx)).filter(Boolean);
+  if (viable.length === 0) return null;
+  return viable[Math.floor(Math.random() * viable.length)];
+}
+
+function generateFeedback(name, pronoun, subject, sliders) {
+  const p = pronounForms[pronoun];
+  const scores = {};
+  categories.forEach((cat, i) => { scores[cat] = sliders[i]; });
+
+  const averageScore = calculateAverageScore(scores);
+  const overallLevel = getOverallPerformanceLevel(averageScore);
+
+  const usedPhrases = new Set();
+  const pick = (arr) => {
+    let phrase = getRandomElement(arr);
+    let attempts = 0;
+    while (usedPhrases.has(phrase) && attempts < 6) {
+      phrase = getRandomElement(arr);
+      attempts++;
+    }
+    usedPhrases.add(phrase);
+    return phrase;
+  };
+
+  const sortedByScore = Object.keys(scores).sort((a, b) => scores[b] - scores[a]);
+  const lowestFirst = Object.keys(scores).sort((a, b) => scores[a] - scores[b]);
+
+  const potentialStrengthCats = sortedByScore.filter(cat => scores[cat] >= 7);
+  const potentialImprovementCats = lowestFirst.filter(cat => scores[cat] <= 6);
+
+  // How many points to mention varies (1 or 2, capped by what's available) so
+  // paragraph length itself isn't fixed run to run.
+  const strengthCount = Math.min(potentialStrengthCats.length, Math.random() < 0.55 ? 2 : 1);
+  const improvementCount = Math.min(potentialImprovementCats.length, Math.random() < 0.55 ? 2 : 1);
+
+  const strengths = potentialStrengthCats.slice(0, strengthCount).map(cat => selectFragmentByScore(cat, scores[cat]));
+  const improvements = potentialImprovementCats.slice(0, improvementCount).map(cat => selectFragmentByScore(cat, scores[cat]));
+
+  const genericPositive = "Overall, [Name] consistently approaches [Subject] with a positive attitude.";
+  const genericConstructive = "A consistent application of effort across all areas of [Subject] will support [Name]'s overall growth.";
+  if (!strengths.length && !improvements.length) {
+    (averageScore >= 5.5 ? strengths : improvements).push(averageScore >= 5.5 ? genericPositive : genericConstructive);
+  } else if (!strengths.length && averageScore >= 5.5) {
+    strengths.push(genericPositive);
+  } else if (!improvements.length && averageScore <= 7.5) {
+    improvements.push(genericConstructive);
+  }
+
+  // Fill placeholders per-fragment *before* assembly, so connector-aware
+  // lowercasing (below) operates on real words like "She" rather than an
+  // unresolved "[Pronoun]" token, whose leading "[" has no letter case.
+  const fill = (text) => fixTheyAgreement(fillPlaceholders(text, name, subject, p), pronoun);
+  const filledStrengths = strengths.map(fill);
+  const filledImprovements = improvements.map(fill);
+
+  const ctxA = {
+    strengths: filledStrengths,
+    improvements: filledImprovements,
+    pickIntro: () => fill(pick(feedbackFragments.overall_intro[overallLevel]))
+  };
+  const paragraphAParts = pickVariant(paragraphAVariants, ctxA) || [ctxA.pickIntro(), ...filledStrengths, ...filledImprovements];
+  const paragraphA = joinSentences(paragraphAParts, name);
+
+  const lowScoreCats = lowestFirst.filter(cat => scores[cat] <= 5).slice(0, 2);
+  const hasSpecificRec = lowScoreCats.length > 0;
+  const recommendationText = fill(hasSpecificRec
+    ? buildRecommendationClause(lowScoreCats[0], lowScoreCats[1])
+    : buildForwardLook(overallLevel));
+  const conclusion = fill(pick(feedbackFragments.overall_conclusion[overallLevel]));
+
+  const ctxB = { recommendationText, conclusion, hasSpecificRec };
+  const paragraphBParts = pickVariant(paragraphBVariants, ctxB) || [recommendationText, conclusion];
+  const paragraphB = joinSentences(paragraphBParts, name);
+
+  const paragraphs = [paragraphA, paragraphB]
+    .map(text => text.charAt(0).toUpperCase() + text.slice(1));
+
+  return paragraphs;
+}
+
+function setSliderFill(slider) {
+  const min = +slider.min || 0;
+  const max = +slider.max || 100;
+  const pct = ((slider.value - min) / (max - min)) * 100;
+  slider.style.setProperty("--fill", `${pct}%`);
+}
+
+function updateSliderValue(sliderId, valueId) {
+  const slider = document.getElementById(sliderId);
+  const valueSpan = document.getElementById(valueId);
+  setSliderFill(slider);
+  slider.addEventListener("input", () => {
+    valueSpan.textContent = slider.value;
+    setSliderFill(slider);
+    updateFeedback();
+  });
+}
+
+function currentInputs() {
+  return {
+    name: document.getElementById("name").value.trim(),
+    pronoun: document.getElementById("pronoun").value,
+    subject: document.getElementById("subject").value.trim(),
+    sliders: [
+      +document.getElementById("slider1").value,
+      +document.getElementById("slider2").value,
+      +document.getElementById("slider3").value,
+      +document.getElementById("slider4").value,
+      +document.getElementById("slider5").value
+    ]
+  };
+}
+
+function renderFeedback(paragraphs) {
+  const output = document.getElementById("feedbackOutput");
+  output.innerHTML = paragraphs.map(p => `<p>${mdBoldToHtml(p)}</p>`).join("");
+  output.classList.remove("hidden");
+  document.getElementById("copyBtn").classList.remove("hidden");
+  document.getElementById("regenerateBtn").classList.remove("hidden");
+  document.getElementById("placeholderHint").classList.add("hidden");
+}
+
+function updateFeedback() {
+  const { name, pronoun, subject, sliders } = currentInputs();
+  if (name && pronoun && subject) {
+    renderFeedback(generateFeedback(name, pronoun, subject, sliders));
+  } else {
+    document.getElementById("feedbackOutput").classList.add("hidden");
+    document.getElementById("copyBtn").classList.add("hidden");
+    document.getElementById("regenerateBtn").classList.add("hidden");
+    document.getElementById("placeholderHint").classList.remove("hidden");
+  }
+}
+
+document.getElementById("feedbackForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  updateFeedback();
+});
+
+document.getElementById("resetBtn").addEventListener("click", () => {
+  document.getElementById("feedbackForm").reset();
+  document.getElementById("feedbackOutput").classList.add("hidden");
+  document.getElementById("copyBtn").classList.add("hidden");
+  document.getElementById("regenerateBtn").classList.add("hidden");
+  document.getElementById("placeholderHint").classList.remove("hidden");
+  ["slider1", "slider2", "slider3", "slider4", "slider5"].forEach(id => {
+    const slider = document.getElementById(id);
+    document.getElementById(`${id}-value`).textContent = "5";
+    slider.value = "5";
+    setSliderFill(slider);
+  });
+});
+
+document.getElementById("regenerateBtn").addEventListener("click", () => {
+  // Re-runs generation with the same inputs to produce a fresh phrasing.
+  updateFeedback();
+});
+
+document.getElementById("copyBtn").addEventListener("click", () => {
+  const output = document.getElementById("feedbackOutput");
+  const text = Array.from(output.querySelectorAll("p")).map(p => p.textContent).join("\n\n");
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById("copyBtn");
+    const original = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = original; }, 1500);
+  });
+});
+
+["slider1", "slider2", "slider3", "slider4", "slider5"].forEach(id => {
+  updateSliderValue(id, `${id}-value`);
+});
+
+document.getElementById("name").addEventListener("input", updateFeedback);
+document.getElementById("pronoun").addEventListener("change", updateFeedback);
+document.getElementById("subject").addEventListener("input", updateFeedback);
+</script>
+</body>
+</html>
